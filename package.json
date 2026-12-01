@@ -1,0 +1,16 @@
+{
+  "name": "backend-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "pnpm -r typecheck",
+    "weather": "pnpm --filter weather-cli start:bun",
+    "api": "pnpm --filter fastify-api dev"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}
