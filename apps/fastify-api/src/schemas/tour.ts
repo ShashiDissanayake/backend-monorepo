@@ -21,6 +21,14 @@ export const CreateTourSchema = Type.Object({
   price: Type.Number({ minimum: 0 }),
 });
 
-export const ErrorSchema = Type.Object({
-  error: Type.String(),
+// Request body for PATCH: every field is optional
+export const UpdateTourSchema = Type.Partial(CreateTourSchema);
+
+// Query string for GET /tours?q=ella&maxPrice=20000&limit=5
+export const TourQuerySchema = Type.Object({
+  q: Type.Optional(Type.String({ minLength: 1 })),
+  maxPrice: Type.Optional(Type.Number({ minimum: 0 })),
+  limit: Type.Integer({ minimum: 1, maximum: 50, default: 10 }),
 });
+
+export type TourQuery = Type.Static<typeof TourQuerySchema>;

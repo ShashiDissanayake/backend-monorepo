@@ -38,4 +38,9 @@ export default async function lifecycleRoutes(app: FastifyInstance) {
     request.log.info("5. HANDLER");
     return { ok: true };
   });
+
+  // Simulates a crash with a sensitive message
+  app.get("/boom", async () => {
+    throw new Error("DB connection failed: password=secret123");
+  });
 }
