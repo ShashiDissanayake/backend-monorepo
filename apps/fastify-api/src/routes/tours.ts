@@ -5,27 +5,30 @@ import {
   TourSchema,
   TourParamsSchema,
   CreateTourSchema,
-  ErrorSchema,
-  type Tour,
+  UpdateTourSchema,
+  TourQuerySchema,
 } from "../schemas/tour.js";
+import { ProblemSchema } from "../schemas/problem.js";
+import { tourRepo } from "../repositories/tour.repo.js";
+import { AppError } from "../errors.js";
 
-// Internal record has an extra field that must NOT reach clients
-type TourRecord = Tour & { internalNote: string };
-
-const tours: TourRecord[] = [
-  { id: "T-001", title: "Ella Hiking Trip", price: 15000, internalNote: "Vendor commission 12%" },
-  { id: "T-002", title: "Kandy City Tour", price: 8000, internalNote: "Guide contract ends in Jan" },
-];
+const tags = ["tours"];
 
 export default async function tourRoutes(fastify: FastifyInstance) {
-  // Enable TypeBox typing inside this plugin scope
   const app = fastify.withTypeProvider<TypeBoxTypeProvider>();
 
   // GET /tours
   app.get(
     "/",
-    { schema: { response: { 200: Type.Array(TourSchema) } } },
-    async () => tours
+    {
+      schema: {
+        tags,
+        summary: "List tours",
+        querystring: TourQuerySchema,
+        response: { 200: Type.Array(TourSchema), 400: ProblemSchema },
+      },
+    },
+    async (request) => tourRepo.list(request.query)
   );
 
   // GET /tours/:id
@@ -33,16 +36,15 @@ export default async function tourRoutes(fastify: FastifyInstance) {
     "/:id",
     {
       schema: {
+        tags,
+        summary: "Get a tour by id",
         params: TourParamsSchema,
-        response: { 200: TourSchema, 404: ErrorSchema },
+        response: { 200: TourSchema, 400: ProblemSchema, 404: ProblemSchema },
       },
     },
-    async (request, reply) => {
-      // request.params.id is typed as string automatically
-      const tour = tours.find((t) => t.id === request.params.id);
-      if (!tour) {
-        return reply.code(404).send({ error: "Tour not found" });
-      }
+    async (request) => {
+      const tour = tourRepo.findById(request.params.id);
+      if (!tour) throw new AppError(404, `Tour ${request.params.id} not found`);
       return tour;
     }
   );
@@ -52,21 +54,53 @@ export default async function tourRoutes(fastify: FastifyInstance) {
     "/",
     {
       schema: {
+        tags,
+        summary: "Create a tour",
         body: CreateTourSchema,
-        response: { 201: TourSchema },
+        response: { 201: TourSchema, 400: ProblemSchema },
       },
     },
     async (request, reply) => {
-      // request.body is typed as { title: string; price: number }
-      const { title, price } = request.body;
-      const newTour: TourRecord = {
-        id: `T-${String(tours.length + 1).padStart(3, "0")}`,
-        title,
-        price,
-        internalNote: "Created via API",
-      };
-      tours.push(newTour);
-      return reply.code(201).send(newTour);
+      const tour = tourRepo.create(request.body);
+      request.log.info({ tourId: tour.id }, "tour created");
+      return reply.code(201).send(tour);
+    }
+  );
+
+  // PATCH /tours/:id
+  app.patch(
+    "/:id",
+    {
+      schema: {
+        tags,
+        summary: "Update part of a tour",
+        params: TourParamsSchema,
+        body: UpdateTourSchema,
+        response: { 200: TourSchema, 400: ProblemSchema, 404: ProblemSchema },
+      },
+    },
+    async (request) => {
+      const tour = tourRepo.update(request.params.id, request.body);
+      if (!tour) throw new AppError(404, `Tour ${request.params.id} not found`);
+      return tour;
+    }
+  );
+
+  // DELETE /tours/:id
+  app.delete(
+    "/:id",
+    {
+      schema: {
+        tags,
+        summary: "Delete a tour",
+        params: TourParamsSchema,
+        response: { 204: Type.Null(), 400: ProblemSchema, 404: ProblemSchema },
+      },
+    },
+    async (request, reply) => {
+      const removed = tourRepo.remove(request.params.id);
+      if (!removed) throw new AppError(404, `Tour ${request.params.id} not found`);
+      return reply.code(204).send(null);
     }
   );
 }

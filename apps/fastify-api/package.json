@@ -9,6 +9,9 @@
     "api": "pnpm --filter fastify-api dev"
   },
   "dependencies": {
+    "@fastify/cors": "^11.4.3",
+    "@fastify/swagger": "^9.9.5",
+    "@fastify/swagger-ui": "^6.1.5",
     "@fastify/type-provider-typebox": "^6.3.0",
     "@repo/shared": "workspace:*",
     "fastify": "^5.12.8",

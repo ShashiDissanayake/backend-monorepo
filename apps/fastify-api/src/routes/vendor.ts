@@ -1,4 +1,5 @@
 import type { FastifyInstance } from "fastify";
+import { AppError } from "../errors.js";
 
 // Tell TypeScript that requests can carry a "user"
 declare module "fastify" {
@@ -17,15 +18,13 @@ export default async function vendorRoutes(app: FastifyInstance) {
   app.decorateRequest("user", null);
 
   // Auth check: runs before body parsing, only for /vendor routes
-  app.addHook("onRequest", async (request, reply) => {
+  app.addHook("onRequest", async (request) => {
     const key = request.headers["x-api-key"];
     const vendorId = typeof key === "string" ? API_KEYS[key] : undefined;
 
     if (!vendorId) {
-      return reply.code(401).send({
-        error: "Unauthorized",
-        message: "Missing or invalid x-api-key header",
-      });
+      // The central error handler turns this into an RFC 7807 response
+      throw new AppError(401, "Missing or invalid x-api-key header");
     }
 
     request.user = { id: vendorId, role: "vendor" };
