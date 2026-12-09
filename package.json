@@ -6,7 +6,8 @@
   "scripts": {
     "typecheck": "pnpm -r typecheck",
     "weather": "pnpm --filter weather-cli start:bun",
-    "api": "pnpm --filter fastify-api dev"
+    "api": "pnpm --filter fastify-api dev",
+    "hono": "pnpm --filter hono-api dev"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
