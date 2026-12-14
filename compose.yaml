@@ -1,0 +1,15 @@
+services:
+  db:
+    image: postgres:17
+    container_name: capstone-postgres
+    environment:
+      POSTGRES_USER: capstone
+      POSTGRES_PASSWORD: capstone_dev_pw
+      POSTGRES_DB: tasks
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:
