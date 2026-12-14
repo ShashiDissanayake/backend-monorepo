@@ -12,6 +12,7 @@ import { bearerSecurity } from "../schemas/auth.js";
 import { ProblemSchema } from "../schemas/problem.js";
 import { taskRepo } from "../repositories/task.repo.js";
 import { AppError } from "../errors.js";
+import { emitTaskEvent } from "../lib/audit.js";
 
 const tags = ["tasks"];
 // 404, not 403, for another user's task: don't reveal that it exists
@@ -69,6 +70,11 @@ export default async function taskRoutes(fastify: FastifyInstance) {
     async (request, reply) => {
       const task = await taskRepo.create(request.user.sub, request.body);
       request.log.info({ taskId: task.id, userId: request.user.sub }, "task created");
+      // Fire-and-forget: the response does not wait for the audit service
+      void emitTaskEvent(request.log, "task.created", request.user.sub, task.id, {
+        title: task.title,
+        status: task.status,
+      });
       return reply.code(201).send(task);
     }
   );
@@ -88,6 +94,9 @@ export default async function taskRoutes(fastify: FastifyInstance) {
     async (request) => {
       const task = await taskRepo.update(request.user.sub, request.params.id, request.body);
       if (!task) throw notFound(request.params.id);
+      void emitTaskEvent(request.log, "task.updated", request.user.sub, task.id, {
+        changes: request.body,
+      });
       return task;
     }
   );
@@ -106,6 +115,7 @@ export default async function taskRoutes(fastify: FastifyInstance) {
     async (request, reply) => {
       const removed = await taskRepo.remove(request.user.sub, request.params.id);
       if (!removed) throw notFound(request.params.id);
+      void emitTaskEvent(request.log, "task.deleted", request.user.sub, request.params.id, {});
       return reply.code(204).send(null);
     }
   );

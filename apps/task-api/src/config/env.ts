@@ -15,6 +15,9 @@ const EnvSchema = z.object({
   CORS_ORIGIN: z.string().min(1).default("http://localhost:5173"),
   DATABASE_URL: z.string().startsWith("postgres://"),
   JWT_SECRET: z.string().min(32),
+  // Audit service (Day 3): where to send signed webhooks, and the shared signing secret
+  AUDIT_URL: z.string().startsWith("http").default("http://localhost:3003"),
+  WEBHOOK_SECRET: z.string().min(32),
 });
 
 const parsed = EnvSchema.safeParse(process.env);
