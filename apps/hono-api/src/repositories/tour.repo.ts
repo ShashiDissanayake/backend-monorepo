@@ -2,12 +2,13 @@ import type { Tour, TourQuery } from "../schemas/tour.js";
 
 type TourRecord = Tour & { internalNote: string };
 
-const tours: TourRecord[] = [
+// Fresh copy of the starting data (used at startup and by tests)
+const seed = (): TourRecord[] => [
   { id: "T-001", title: "Ella Hiking Trip", price: 15000, internalNote: "Vendor commission 12%" },
   { id: "T-002", title: "Kandy City Tour", price: 8000, internalNote: "Guide contract ends in Jan" },
 ];
 
-// A counter avoids duplicate ids after a delete (tours.length + 1 would repeat ids)
+let tours = seed();
 let nextId = tours.length + 1;
 
 export const tourRepo = {
@@ -44,5 +45,11 @@ export const tourRepo = {
     if (index === -1) return false;
     tours.splice(index, 1);
     return true;
+  },
+
+  // Tests only: restore the starting data
+  reset() {
+    tours = seed();
+    nextId = tours.length + 1;
   },
 };
