@@ -8,6 +8,13 @@
       "when": 1797229856922,
       "tag": "0000_classy_manta",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797243888911,
+      "tag": "0001_parched_electro",
+      "breakpoints": true
     }
   ]
 }

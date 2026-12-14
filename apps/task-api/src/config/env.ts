@@ -14,6 +14,7 @@ const EnvSchema = z.object({
   LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"]).default("info"),
   CORS_ORIGIN: z.string().min(1).default("http://localhost:5173"),
   DATABASE_URL: z.string().startsWith("postgres://"),
+  JWT_SECRET: z.string().min(32),
 });
 
 const parsed = EnvSchema.safeParse(process.env);
