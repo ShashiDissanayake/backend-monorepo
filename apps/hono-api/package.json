@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "bun run --hot src/index.ts",
     "typecheck": "tsc --noEmit -p .",
-    "test": "bun test"
+    "test": "bun test",
+    "demo:rpc": "bun src/client-demo.ts"
   },
   "dependencies": {
     "@hono/zod-validator": "^0.9.1",

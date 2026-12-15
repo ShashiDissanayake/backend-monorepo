@@ -8,7 +8,9 @@
     "weather": "pnpm --filter weather-cli start:bun",
     "api": "pnpm --filter fastify-api dev",
     "hono": "pnpm --filter hono-api dev",
-    "task-api": "pnpm --filter task-api dev"
+    "task-api": "pnpm --filter task-api dev",
+    "audit-service": "pnpm --filter audit-service dev",
+    "test": "pnpm -r --if-present test"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
