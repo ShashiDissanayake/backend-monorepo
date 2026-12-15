@@ -21,7 +21,6 @@ Each phase lives in its own app. Phase 4 is the capstone: the **Task Management 
 - [Phase 4: Capstone, Task Management & Event Log System](#phase-4-capstone-task-management--event-log-system)
 - [Debugging log](#debugging-log)
 - [Next steps and known limitations](#next-steps-and-known-limitations)
-- [Notes](#notes)
 
 ## Roadmap
 
