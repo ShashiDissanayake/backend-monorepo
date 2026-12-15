@@ -10,6 +10,93 @@ services:
       - "5433:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+      # Creates the "audit" database on a fresh volume only
+      - ./docker/db-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U capstone -d tasks"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # ---------- Everything below runs only with: --profile app ----------
+
+  # One-shot: applies task-api migrations, then exits
+  task-api-migrate:
+    profiles: ["app"]
+    image: capstone-task-api:latest
+    build:
+      context: .
+      dockerfile: apps/task-api/Dockerfile
+    command: ["node", "dist/migrate.js"]
+    environment:
+      # Inside the compose network: service name "db", container port 5432
+      DATABASE_URL: postgres://capstone:capstone_dev_pw@db:5432/tasks
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  # One-shot: applies audit-service migrations, then exits
+  audit-migrate:
+    profiles: ["app"]
+    image: capstone-audit-service:latest
+    build:
+      context: .
+      dockerfile: apps/audit-service/Dockerfile
+    command: ["bun", "src/migrate.ts"]
+    environment:
+      DATABASE_URL: postgres://capstone:capstone_dev_pw@db:5432/audit
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  task-api:
+    profiles: ["app"]
+    image: capstone-task-api:latest
+    build:
+      context: .
+      dockerfile: apps/task-api/Dockerfile
+    init: true
+    environment:
+      NODE_ENV: production
+      PORT: 3002
+      LOG_LEVEL: info
+      CORS_ORIGIN: http://localhost:5173
+      DATABASE_URL: postgres://capstone:capstone_dev_pw@db:5432/tasks
+      AUDIT_URL: http://audit-service:3003
+      JWT_SECRET: "${JWT_SECRET:?JWT_SECRET is not set, copy .env.example to .env at the repo root}"
+      WEBHOOK_SECRET: "${WEBHOOK_SECRET:?WEBHOOK_SECRET is not set, copy .env.example to .env at the repo root}"
+    ports:
+      - "3002:3002"
+    depends_on:
+      db:
+        condition: service_healthy
+      task-api-migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  audit-service:
+    profiles: ["app"]
+    image: capstone-audit-service:latest
+    build:
+      context: .
+      dockerfile: apps/audit-service/Dockerfile
+    init: true
+    environment:
+      NODE_ENV: production
+      PORT: 3003
+      DATABASE_URL: postgres://capstone:capstone_dev_pw@db:5432/audit
+      JWT_SECRET: "${JWT_SECRET:?JWT_SECRET is not set, copy .env.example to .env at the repo root}"
+      WEBHOOK_SECRET: "${WEBHOOK_SECRET:?WEBHOOK_SECRET is not set, copy .env.example to .env at the repo root}"
+    ports:
+      - "3003:3003"
+    depends_on:
+      db:
+        condition: service_healthy
+      audit-migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
 
 volumes:
   pgdata:

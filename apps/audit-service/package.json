@@ -4,10 +4,13 @@
   "type": "module",
   "scripts": {
     "dev": "bun run --hot src/index.ts",
+    "start": "bun src/index.ts",
+    "migrate": "bun src/migrate.ts",
     "typecheck": "tsc --noEmit -p .",
     "test": "bun test",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate"
+    "db:migrate": "drizzle-kit migrate",
+    "webhook:sim": "bun scripts/send-webhook.ts"
   },
   "dependencies": {
     "@hono/zod-validator": "^0.9.1",

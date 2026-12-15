@@ -4,7 +4,7 @@
 // on top of .env; process.loadEnvFile() in src/config/env.ts never
 // overrides variables that are already set.
 import { join } from "node:path";
-import { afterAll } from "bun:test";
+import { afterAll, setDefaultTimeout } from "bun:test";
 import { assertTestDatabase } from "./guard.js";
 
 // 1. Check the raw environment BEFORE any app module (and DB client) is loaded
@@ -28,6 +28,21 @@ const { migrate } = await import("drizzle-orm/postgres-js/migrator");
 const migrationClient = postgres(env.DATABASE_URL, { max: 1, onnotice: () => {} });
 await migrate(drizzle({ client: migrationClient }), { migrationsFolder: join(import.meta.dir, "../drizzle") });
 await migrationClient.end();
+
+// 5. Warm-up: pay the one-time costs here instead of inside the first test.
+// A cold run (first run after source changes) must transpile every app file,
+// load the argon2 native module and open pool connections; that can take
+// more than the default 5 s and made the first test time out.
+const { getApp } = await import("./helpers.js");
+const { hash } = await import("@node-rs/argon2");
+const warmStart = performance.now();
+await getApp(); // imports and readies the whole Fastify app (one instance per run)
+await hash("warm-up-password"); // same default argon2id options as the app
+await client`SELECT 1`;
+console.log(`[test setup] warm-up done in ${Math.round(performance.now() - warmStart)} ms`);
+
+// Safety net for slow machines (antivirus, cold disk). Warm tests take well under 1 s.
+setDefaultTimeout(15_000);
 
 // Global hook (defined in a preload): runs once after ALL test files
 afterAll(async () => {
