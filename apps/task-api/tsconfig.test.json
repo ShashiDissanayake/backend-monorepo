@@ -1,0 +1,9 @@
+{
+  // Type-checks the bun tests. Kept separate so src/ stays Node-only
+  // (no Bun globals leak into production code).
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["node", "bun"]
+  },
+  "include": ["src", "test"]
+}
