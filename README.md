@@ -424,6 +424,4 @@ The tests are integration tests that run against a real database:
   - **Next step:** set `logLevel: "silent"` on the `/health` route.
 - **Root `.env` is required.** Compose checks the `${VAR:?}` variables for every service, whatever the profile. Without a root `.env`, even the db-only `docker compose up -d` fails.
 
-## Notes
 
-My Phase 1–3 notes (private doc): https://claude.ai/artifact/8Ja2wkUenJAxRtVjqv2VRs
